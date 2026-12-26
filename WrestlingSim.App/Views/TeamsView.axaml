@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:e="using:WrestlingSim.Engine"
+             x:Class="WrestlingSim.App.Views.TeamsView" x:DataType="vm:TeamsViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main screen" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="Tag Teams" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Promotion}" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="14">
+      <Border Classes="panel"><DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" Spacing="2"><TextBlock Name="CountText" Classes="quiet" Text="{Binding CountText}" FontSize="13" /><CheckBox Name="ActiveBox" Content="Active teams only" IsChecked="{Binding ActiveOnly}" MinHeight="0" /><CheckBox Name="WholeBox" Content="Whole teams only" IsChecked="{Binding WholeOnly}" MinHeight="0" ToolTip.Tip="Hide teams with a member who isn't under contract here" /><CheckBox Name="SplitBox" Content="Show teams that split" IsChecked="{Binding WithSplit}" MinHeight="0" /></StackPanel>
+        <Button DockPanel.Dock="Bottom" Name="NewButton" Classes="add" Content="Add a team" Command="{Binding NewCommand}" Margin="0,10,0,0" />
+        <ListBox Name="TeamList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Chosen}"><ListBox.ItemTemplate><DataTemplate x:DataType="vm:TeamRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2"><StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Members}" FontSize="13" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Tag}" IsVisible="{Binding HasTag}" FontSize="12" /></StackPanel>
+            <TextBlock Grid.Column="1" Classes="display" Text="{Binding Experience}" FontSize="24" VerticalAlignment="Center" ToolTip.Tip="Experience, 0 to 100" /></Grid>
+        </DataTemplate></ListBox.ItemTemplate></ListBox>
+      </DockPanel></Border>
+      <Border Grid.Column="1" Classes="panel" Padding="0"><Panel>
+        <TextBlock Name="NoneText" Classes="quiet" IsVisible="{Binding !HasChosen}" Text="No teams to show. Change the filters, or add a team." Margin="20" TextWrapping="Wrap" />
+        <ScrollViewer IsVisible="{Binding IsLooking}"><StackPanel Name="TeamPanel" IsVisible="{Binding HasChosen}" Margin="20,16" Spacing="16">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel><StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Name="TeamName" Classes="display" Text="{Binding TeamName}" FontSize="32" /><Border IsVisible="{Binding HasState}" Background="{StaticResource Well}" CornerRadius="3" Padding="9,2" VerticalAlignment="Center"><TextBlock Text="{Binding State}" FontSize="13" FontWeight="SemiBold" /></Border></StackPanel>
+              <ItemsControl Name="MemberList" ItemsSource="{Binding Members}" Margin="0,8,0,0"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact"><StackPanel Margin="0,0,0,6"><TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="18" /><TextBlock Classes="quiet" Text="{Binding Value}" /></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+            <StackPanel Grid.Column="1" Width="130"><TextBlock Name="ExperienceText" Classes="display" Text="{Binding ExperienceText}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" /><TextBlock Classes="quiet" Text="experience" FontSize="13" TextAlignment="Center" Margin="0,0,0,4" /><ProgressBar Value="{Binding Experience, Mode=OneWay}" Foreground="{StaticResource RopeWhite}" /></StackPanel>
+          </Grid>
+          <StackPanel Name="Tabs" Orientation="Horizontal" Margin="0,-6,0,-6"><Button Name="OverviewTab" Classes="chip" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding ShowOverviewCommand}" /><Button Name="HistoryTab" Classes="chip" Classes.on="{Binding IsHistory}" Content="History" Command="{Binding ShowHistoryCommand}" /></StackPanel>
+          <StackPanel IsVisible="{Binding IsOverview}" Spacing="16">
+          <TextBlock Name="ExperienceWord" Text="{Binding ExperienceWord}" TextWrapping="Wrap" />
+          <StackPanel><TextBlock Classes="display" Text="Chemistry" FontSize="18" Margin="0,0,0,4" /><TextBlock Name="ChemistryWords" Text="{Binding ChemistryWords}" TextWrapping="Wrap" /><TextBlock Name="ChemistrySure" Classes="quiet" Text="{Binding ChemistrySure}" TextWrapping="Wrap" /></StackPanel>
+          <ItemsControl Name="FactList" ItemsSource="{Binding Facts}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact"><Grid ColumnDefinitions="200,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding Label}" /><TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <CheckBox Name="ActiveTeamBox" IsVisible="{Binding NotSplit}" IsChecked="{Binding Active}" Content="Show as an active team" MinHeight="0" ToolTip.Tip="An inactive team is only hidden from the lists. It keeps its name when the two wrestle together." />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Name="RenameButton" Content="Rename" IsVisible="{Binding NotSplit}" Command="{Binding RenameCommand}" /><Button Name="SplitButton" Content="Split the team" IsVisible="{Binding NotSplit}" Command="{Binding SplitCommand}" /><Button Name="ReuniteButton" Content="Bring them back together" IsVisible="{Binding IsSplit}" Command="{Binding ReuniteCommand}" />
+          </WrapPanel>
+          <StackPanel IsVisible="{Binding NotSplit}"><TextBlock Classes="display" Text="Finisher" FontSize="18" Margin="0,0,0,6" />
+            <Grid ColumnDefinitions="*,220,Auto" ColumnSpacing="10"><TextBox Name="FinisherBox" Text="{Binding FinisherName}" Watermark="No team finisher" MaxLength="40" /><ComboBox Grid.Column="1" Name="StyleBox" ItemsSource="{Binding Styles}" SelectedItem="{Binding FinisherStyle}" /><Button Grid.Column="2" Name="SaveFinisher" Content="Save" IsEnabled="{Binding FinisherChanged}" Command="{Binding SaveFinisherCommand}" /></Grid>
+            <TextBlock Name="SuitsText" Classes="quiet" Text="{Binding Suits}" TextWrapping="Wrap" Margin="0,6,0,0" /></StackPanel>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding IsHistory}" Spacing="16">
+          <TextBlock Name="NoPast" Classes="quiet" IsVisible="{Binding !HasPast}" Text="Nothing on record yet." />
+          <StackPanel IsVisible="{Binding HasPast}"><TextBlock Classes="display" Text="Their history" FontSize="18" Margin="0,0,0,4" />
+              <ItemsControl Name="PastList" ItemsSource="{Binding Past}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:PastRow"><Grid ColumnDefinitions="140,190,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding When}" /><TextBlock Grid.Column="1" Text="{Binding What}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          </StackPanel>
+        </StackPanel></ScrollViewer>
+        <ScrollViewer IsVisible="{Binding IsCreating}"><StackPanel Name="CreatePanel" Margin="20,16" Spacing="14" MaxWidth="560" HorizontalAlignment="Left">
+          <TextBlock Classes="display" Text="A new team" FontSize="28" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14"><StackPanel><TextBlock Classes="label" Text="First member" /><ComboBox Name="FirstBox" ItemsSource="{Binding People}" SelectedItem="{Binding First}" IsTextSearchEnabled="True" TextSearch.TextBinding="{Binding Name, DataType=e:Worker}" PlaceholderText="Pick someone" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="e:Worker"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel><StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Second member" /><ComboBox Name="SecondBox" ItemsSource="{Binding People}" SelectedItem="{Binding Second}" IsTextSearchEnabled="True" TextSearch.TextBinding="{Binding Name, DataType=e:Worker}" PlaceholderText="Pick someone" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="e:Worker"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel></Grid>
+          <StackPanel><TextBlock Classes="label" Text="Team name" /><TextBox Name="NewName" Text="{Binding NewName}" MaxLength="40" /></StackPanel>
+          <Grid ColumnDefinitions="*,220" ColumnSpacing="14"><StackPanel><TextBlock Classes="label" Text="Finisher, if they have one" /><TextBox Name="NewFinisher" Text="{Binding NewFinisher}" MaxLength="40" /></StackPanel><StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Its style" /><ComboBox Name="NewStyleBox" ItemsSource="{Binding Styles}" SelectedItem="{Binding NewStyle}" /></StackPanel></Grid>
+          <TextBlock Name="NewText" Text="{Binding NewText}" TextWrapping="Wrap" Width="540" />
+          <TextBlock Name="CreateProblem" Classes="badly" IsVisible="{Binding HasCreateProblem}" Text="{Binding CreateProblem}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10"><Button Name="CreateButton" Classes="strong" Content="Add the team" Command="{Binding CreateCommand}" /><Button Name="CloseButton" Content="Cancel" Command="{Binding CloseFormCommand}" /></StackPanel>
+        </StackPanel></ScrollViewer>
+      </Panel></Border>
+    </Grid>
+  </Grid>
+  <v:PromptView />
+  </Panel>
+</UserControl>

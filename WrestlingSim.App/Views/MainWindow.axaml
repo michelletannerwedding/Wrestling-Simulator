@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views"
+        x:Class="WrestlingSim.App.Views.MainWindow" x:DataType="vm:MainViewModel"
+        Title="{Binding Title}" Icon="avares://WrestlingSim/Assets/icon.ico"
+        Width="1360" Height="860" MinWidth="1120" MinHeight="680" WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings><KeyBinding Gesture="Escape" Command="{Binding BackCommand}" /></Window.KeyBindings>
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:MenuViewModel"><v:MenuView /></DataTemplate>
+    <DataTemplate DataType="vm:NewGameViewModel"><v:NewGameView /></DataTemplate>
+    <DataTemplate DataType="vm:HubViewModel"><v:HubView /></DataTemplate>
+    <DataTemplate DataType="vm:CalendarViewModel"><v:CalendarView /></DataTemplate>
+    <DataTemplate DataType="vm:TitlesViewModel"><v:TitlesView /></DataTemplate>
+    <DataTemplate DataType="vm:TeamsViewModel"><v:TeamsView /></DataTemplate>
+    <DataTemplate DataType="vm:StablesViewModel"><v:StablesView /></DataTemplate>
+    <DataTemplate DataType="vm:LoadGameViewModel"><v:LoadGameView /></DataTemplate>
+    <DataTemplate DataType="vm:BookingViewModel"><v:BookingView /></DataTemplate>
+    <DataTemplate DataType="vm:MeetingViewModel"><v:MeetingView /></DataTemplate>
+    <DataTemplate DataType="vm:ShowResultViewModel"><v:ShowResultView /></DataTemplate>
+    <DataTemplate DataType="vm:AngleEditViewModel"><v:AngleEditView /></DataTemplate>
+    <DataTemplate DataType="vm:MatchTestViewModel"><v:MatchTestView /></DataTemplate>
+  </Window.DataTemplates>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasProblem}" Background="#5A2320" Padding="20,10">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="Dismiss" Command="{Binding DismissProblemCommand}" Margin="16,0,0,0" />
+      </Grid>
+    </Border>
+    <ContentControl Content="{Binding Screen}" />
+  </DockPanel>
+</Window>

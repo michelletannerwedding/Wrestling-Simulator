@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" x:Class="WrestlingSim.App.Views.RosterPanel" x:DataType="vm:RosterViewModel">
+  <Border Classes="panel">
+    <Grid>
+      <!-- Neither part moves when the other one changes, so a double-click always lands where it was aimed. -->
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" MinHeight="110" /><RowDefinition Height="1.25*" MaxHeight="270" /></Grid.RowDefinitions>
+      <StackPanel Spacing="4" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="display" Text="Wrestlers" FontSize="20" /><TextBlock Grid.Column="1" Name="CountText" Classes="quiet" Text="{Binding CountText, StringFormat='{}{0} shown'}" FontSize="13" VerticalAlignment="Center" /></Grid>
+        <TextBox Name="SearchBox" Text="{Binding Search}" Watermark="Search by name, team or stable" />
+        <ItemsControl Name="ChipList" ItemsSource="{Binding Chips}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RosterChip">
+          <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Label}" Command="{Binding ChooseCommand}" ToolTip.Tip="{Binding Tip}" />
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <WrapPanel Name="KindPanel">
+          <ToggleButton Classes="chip" Name="MenChip" Content="Men" IsChecked="{Binding Men}" ToolTip.Tip="Only men. Press again for everyone" />
+          <ToggleButton Classes="chip" Name="WomenChip" Content="Women" IsChecked="{Binding Women}" ToolTip.Tip="Only women. Press again for everyone" />
+          <ToggleButton Classes="chip" Name="HeroesChip" Content="Heroes" IsChecked="{Binding Heroes}" ToolTip.Tip="Only fan favourites. Press again for everyone" />
+          <ToggleButton Classes="chip" Name="VillainsChip" Content="Villains" IsChecked="{Binding Villains}" ToolTip.Tip="Only the ones the crowd boos. Press again for everyone" />
+        </WrapPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+          <ComboBox Name="OrderBox" Classes="tight" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" AutomationProperties.Name="Order" />
+          <ComboBox Grid.Column="1" Name="PromotionBox" Classes="tight" IsVisible="{Binding HasPromotions}" ItemsSource="{Binding Promotions}" SelectedItem="{Binding Promotion}" AutomationProperties.Name="Promotion" />
+          <CheckBox Grid.Column="1" Name="FreeBox" IsVisible="{Binding HasCard}" IsChecked="{Binding OnlyFree}" Content="Not on card" FontSize="13" MinHeight="0" Padding="6,0,0,0" ToolTip.Tip="Hide everyone who is already in another segment" />
+        </Grid>
+      </StackPanel>
+      <Panel Grid.Row="1">
+        <ListBox Name="Roster" ItemsSource="{Binding Rows}" SelectedItem="{Binding Highlighted}" DoubleTapped="RosterDoubleTapped" KeyDown="RosterKey">
+          <ListBox.DataTemplates>
+            <DataTemplate x:DataType="vm:WrestlerRow">
+              <Grid ColumnDefinitions="*,Auto" Background="Transparent">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="quiet" Text="{Binding Tag}" IsVisible="{Binding !InMatch}" FontSize="12" VerticalAlignment="Center" Margin="8,0,6,0" />
+                <TextBlock Grid.Column="1" Text="{Binding InText}" IsVisible="{Binding InMatch}" Foreground="{StaticResource Good}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,6,0" />
+              </Grid>
+            </DataTemplate>
+            <DataTemplate x:DataType="vm:GroupRow">
+              <Grid ColumnDefinitions="*,Auto" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="quiet" Text="{Binding Tag}" FontSize="12" VerticalAlignment="Center" Margin="8,0,6,0" />
+              </Grid>
+            </DataTemplate>
+            <DataTemplate x:DataType="vm:MemberRow">
+              <Grid ColumnDefinitions="*,Auto" Background="Transparent" Margin="14,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding Person.Name}" TextTrimming="CharacterEllipsis" /><TextBlock Classes="quiet" Text="leader" IsVisible="{Binding Leads}" FontSize="12" VerticalAlignment="Center" /></StackPanel>
+                <TextBlock Grid.Column="1" Classes="quiet" Text="{Binding Person.Tag}" IsVisible="{Binding !Person.InMatch}" FontSize="12" VerticalAlignment="Center" Margin="8,0,6,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Person.InText}" IsVisible="{Binding Person.InMatch}" Foreground="{StaticResource Good}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,6,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.DataTemplates>
+        </ListBox>
+        <TextBlock Name="NothingText" Classes="quiet" IsVisible="{Binding NothingFound}" Text="Nobody matches. Press All to turn the filters off." TextWrapping="Wrap" Margin="12" />
+      </Panel>
+      <ScrollViewer Grid.Row="2" Margin="0,8,0,0"><StackPanel Name="Profile" Margin="0,0,10,0" IsVisible="{Binding HasShown}">
+        <TextBlock Classes="display" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" FontSize="26" TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="quiet" Text="{Binding Line}" FontSize="13" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Stats}" Margin="0,6,0,0">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatLine">
+              <Grid ColumnDefinitions="*,24" RowDefinitions="Auto,Auto" Margin="0,0,10,3">
+                <TextBlock Classes="quiet" Classes.key="{Binding IsKey}" Text="{Binding Name}" FontSize="13" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" FontWeight="SemiBold" TextAlignment="Right" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" MinWidth="0" Value="{Binding Value}" Classes.key="{Binding IsKey}" Height="4" MinHeight="4" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Name="FormText" IsVisible="{Binding HasForm}" Text="{Binding Form}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,0" />
+        <TextBlock Name="CharacterText" Classes="quiet" Text="{Binding Character}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,0" />
+        <TextBlock Classes="quiet" Text="{Binding Traits}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <TextBlock Name="TiesText" IsVisible="{Binding HasTies}" Text="{Binding Ties}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+      </StackPanel></ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

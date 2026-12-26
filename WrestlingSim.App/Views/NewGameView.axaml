@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.NewGameView" x:DataType="vm:NewGameViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main menu" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="Choose your promotion" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Name="StartsText" Classes="quiet" Text="{Binding StartsText}" FontSize="16" Margin="14,5,0,0" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="340,*" ColumnSpacing="14">
+      <ScrollViewer><ItemsControl Name="Promotions" ItemsSource="{Binding Promotions}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:PromotionChoice">
+        <Button Classes="pick" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" Margin="0,0,0,10">
+          <StackPanel><TextBlock Classes="display" Text="{Binding Code}" FontSize="38" Margin="0,-4,0,0" /><TextBlock Classes="quiet" Text="{Binding Name}" TextWrapping="Wrap" /></StackPanel>
+        </Button>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+      <Border Grid.Column="1" Classes="panel"><DockPanel>
+        <Button DockPanel.Dock="Bottom" Name="StartButton" Classes="go" Content="{Binding StartText}" Command="{Binding StartCommand}" Margin="0,14,0,0" />
+        <TextBlock DockPanel.Dock="Top" Name="PromotionName" Classes="display" Text="{Binding Name}" FontSize="34" TextWrapping="Wrap" Margin="0,-2,0,10" />
+        <ScrollViewer><Grid ColumnDefinitions="*,*" ColumnSpacing="28">
+          <StackPanel Spacing="18">
+            <ItemsControl Name="FactList" ItemsSource="{Binding Facts}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact">
+              <Grid ColumnDefinitions="180,*" Margin="0,4"><TextBlock Classes="quiet" Text="{Binding Label}" /><TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" /></Grid>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <StackPanel><TextBlock Classes="display" Text="Weekly television" FontSize="20" Margin="0,0,0,4" />
+              <ItemsControl Name="TvList" ItemsSource="{Binding Television}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact">
+                <StackPanel Margin="0,4"><TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Value}" FontSize="13" TextWrapping="Wrap" /></StackPanel>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+            <StackPanel IsVisible="{Binding HasTitles}"><TextBlock Classes="display" Text="Championships" FontSize="20" Margin="0,0,0,4" />
+              <ItemsControl Name="TitleList" ItemsSource="{Binding Titles}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,3"><TextBlock Classes="quiet" Text="{Binding Label}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" /></Grid>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" IsVisible="{Binding HasEvents}"><TextBlock Classes="display" Text="Yearly events" FontSize="20" Margin="0,0,0,4" />
+            <ItemsControl Name="EventList" ItemsSource="{Binding Events}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact">
+              <Grid ColumnDefinitions="104,*" Margin="0,3"><TextBlock Classes="quiet" Text="{Binding Value}" /><TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" /></Grid>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+        </Grid></ScrollViewer>
+      </DockPanel></Border>
+    </Grid>
+  </Grid>
+</UserControl>

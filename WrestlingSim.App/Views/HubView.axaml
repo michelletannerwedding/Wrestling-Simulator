@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.HubView" x:DataType="vm:HubViewModel">
+  <Grid ColumnDefinitions="260,*" ColumnSpacing="14" Margin="20">
+    <!-- The sections of the game. Each new part of the game adds one here. -->
+    <Border Classes="panel"><DockPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18"><TextBlock Name="CodeText" Classes="display" Text="{Binding Code}" FontSize="56" Margin="0,-10,0,-6" /><TextBlock Name="NameText" Classes="quiet" Text="{Binding Name}" TextWrapping="Wrap" /></StackPanel>
+      <Button DockPanel.Dock="Bottom" Name="BackButton" Content="Main menu" Command="{Binding GoBackCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+      <ScrollViewer><ItemsControl Name="SectionList" ItemsSource="{Binding Sections}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Section">
+        <Button Name="SectionButton" Classes="section" Command="{Binding Open}" AutomationProperties.Name="{Binding Name}"><StackPanel><TextBlock Classes="display" Text="{Binding Name}" FontSize="22" /><TextBlock Classes="quiet" Text="{Binding About}" FontSize="13" TextWrapping="Wrap" /></StackPanel></Button>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+    </DockPanel></Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+      <!-- Today -->
+      <Border Classes="panel"><Grid ColumnDefinitions="Auto,*,260" ColumnSpacing="22">
+        <Border Name="DatePage" Width="168" CornerRadius="6" ClipToBounds="True" Background="{StaticResource RopeWhite}" VerticalAlignment="Top"><StackPanel>
+          <Border Background="{StaticResource RopeRed}" Padding="8,5"><TextBlock Name="MonthText" Classes="display" Text="{Binding MonthText}" Foreground="White" FontSize="19" TextAlignment="Center" /></Border>
+          <TextBlock Name="DayText" Classes="display" Text="{Binding DayText}" Foreground="#1B2536" FontSize="84" TextAlignment="Center" Margin="0,-12,0,-14" />
+          <TextBlock Name="WeekdayText" Text="{Binding WeekdayText}" Foreground="#1B2536" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,9" />
+        </StackPanel></Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+          <TextBlock Name="DateText" Classes="display" Text="{Binding DateText}" FontSize="30" TextWrapping="Wrap" />
+          <TextBlock Name="QuietText" Classes="quiet" IsVisible="{Binding QuietDay}" Text="No shows today." FontSize="16" />
+          <ItemsControl Name="TodayList" ItemsSource="{Binding TodayRows}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:TodayRow">
+            <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,9" Margin="0,0,0,6"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding State}" FontSize="13" TextWrapping="Wrap" /></StackPanel>
+              <Button Grid.Column="1" Name="TodayButton" Classes.strong="{Binding IsWaiting}" Content="{Binding ButtonText}" Command="{Binding Open}" VerticalAlignment="Center" />
+            </Grid></Border>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8">
+          <Button Name="AdvanceButton" Classes="go" Content="Advance One Day" Command="{Binding AdvanceCommand}" />
+          <TextBlock Name="AdvanceHint" Classes="quiet" IsVisible="{Binding HasAdvanceHint}" Text="{Binding AdvanceHint}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+      </Grid></Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="14">
+        <Border Classes="panel" MinHeight="150"><StackPanel>
+          <TextBlock Classes="label" Text="Next show" />
+          <StackPanel IsVisible="{Binding HasNext}"><TextBlock Name="NextName" Classes="display" Text="{Binding NextName}" FontSize="26" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,6"><TextBlock Name="NextAway" Text="{Binding NextAway}" FontWeight="SemiBold" FontSize="16" /><TextBlock Name="NextDate" Classes="quiet" Text="{Binding NextDate}" FontSize="16" /></StackPanel>
+            <TextBlock Classes="quiet" Text="{Binding NextAbout}" TextWrapping="Wrap" /></StackPanel>
+        </StackPanel></Border>
+        <Border Grid.Column="1" Classes="panel" MinHeight="150"><Panel>
+          <StackPanel IsVisible="{Binding !HasLast}"><TextBlock Classes="label" Text="Last show" /><TextBlock Name="NoLast" Classes="quiet" Text="You haven't run a show yet. The rating of your last show will be here." TextWrapping="Wrap" /></StackPanel>
+          <Grid IsVisible="{Binding HasLast}" ColumnDefinitions="*,Auto" ColumnSpacing="14"><StackPanel><TextBlock Classes="label" Text="Last show" /><TextBlock Name="LastName" Classes="display" Text="{Binding LastName}" FontSize="26" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding LastDate}" Margin="0,2,0,8" /><Button Name="LastButton" Classes="small" Content="See the results" Command="{Binding SeeLastCommand}" /></StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Name="LastRating" Classes="display" Text="{Binding LastRating}" FontSize="64" TextAlignment="Center" Margin="0,-12,0,-8" /><TextBlock Classes="quiet" Text="{Binding LastVerdict}" FontSize="13" TextAlignment="Center" /></StackPanel></Grid>
+        </Panel></Border>
+      </Grid>
+
+      <Border Grid.Row="2" Classes="panel"><DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="display" Text="After that" FontSize="20" Margin="0,0,0,6" />
+        <ScrollViewer><ItemsControl Name="ComingList" ItemsSource="{Binding Coming}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ComingRow">
+          <Grid ColumnDefinitions="120,*,Auto,110" ColumnSpacing="12" Margin="0,5,14,5"><TextBlock Classes="quiet" Text="{Binding Date}" /><TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <Border Grid.Column="2" IsVisible="{Binding IsEvent}" Background="#7A2A26" CornerRadius="3" Padding="7,1"><TextBlock Text="Event" FontSize="12" FontWeight="SemiBold" /></Border>
+            <TextBlock Grid.Column="3" Classes="quiet" Text="{Binding Away}" TextAlignment="Right" /></Grid>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+      </DockPanel></Border>
+    </Grid>
+  </Grid>
+</UserControl>

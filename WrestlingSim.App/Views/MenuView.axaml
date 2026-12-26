@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" x:Class="WrestlingSim.App.Views.MenuView" x:DataType="vm:MenuViewModel">
+  <Grid ColumnDefinitions="420,*">
+    <TextBlock Name="VersionText" Classes="quiet" Text="{Binding Version}" FontSize="13" Margin="66,0,0,20" VerticalAlignment="Bottom" />
+    <StackPanel Margin="64,0,0,0" VerticalAlignment="Center" Spacing="10">
+      <TextBlock Classes="display" Text="Wrestling Sim" FontSize="68" Margin="0,0,0,-8" />
+      <TextBlock Classes="quiet" Text="April 1997" FontSize="16" Margin="2,0,0,22" />
+      <Button Name="NewGame" Classes="menu" Content="New Game" Command="{Binding NewGameCommand}" />
+      <Button Name="LoadGame" Classes="menu" Content="Load Game" Command="{Binding LoadGameCommand}" />
+      <Button Name="MatchTest" Classes="menu" Content="Match Test" Command="{Binding MatchTestCommand}" />
+      <Button Name="FileEditor" Classes="menu" IsEnabled="False">
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="File Editor" /><TextBlock Grid.Column="1" Text="Coming later" FontFamily="{StaticResource Body}" FontWeight="Normal" FontSize="13" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <Button Name="Quit" Classes="menu" Content="Quit" Command="{Binding QuitCommand}" />
+    </StackPanel>
+
+    <!-- The ring: three ropes running into a corner post -->
+    <Grid Grid.Column="1" ColumnDefinitions="*,34,110" Margin="70,0,0,0" ClipToBounds="True">
+      <Grid Grid.ColumnSpan="3" RowDefinitions="*,Auto,*,Auto,*,Auto,*" Margin="0,70">
+        <Border Grid.Row="1" Height="16" CornerRadius="8,0,0,8" Background="{StaticResource RopeRed}" />
+        <Border Grid.Row="3" Height="16" CornerRadius="8,0,0,8" Background="{StaticResource RopeWhite}" />
+        <Border Grid.Row="5" Height="16" CornerRadius="8,0,0,8" Background="{StaticResource RopeBlue}" />
+      </Grid>
+      <Border Grid.Column="1" Background="{StaticResource Post}" CornerRadius="8,8,0,0" Margin="0,70,0,0" />
+      <Grid Grid.Column="1" RowDefinitions="*,Auto,*,Auto,*,Auto,*" Margin="-17,70">
+        <Border Grid.Row="1" Height="64" Margin="0,-24" CornerRadius="10" Background="{StaticResource RopeRed}" />
+        <Border Grid.Row="3" Height="64" Margin="0,-24" CornerRadius="10" Background="{StaticResource RopeWhite}" />
+        <Border Grid.Row="5" Height="64" Margin="0,-24" CornerRadius="10" Background="{StaticResource RopeBlue}" />
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

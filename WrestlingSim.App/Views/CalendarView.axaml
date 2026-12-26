@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.CalendarView" x:DataType="vm:CalendarViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="8" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main screen" Command="{Binding GoBackCommand}" />
+      <Button Grid.Column="1" Name="EarlierButton" Content="‹" FontSize="20" Padding="14,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" Command="{Binding EarlierCommand}" ToolTip.Tip="Month before" AutomationProperties.Name="Month before" Margin="8,0,0,0" />
+      <TextBlock Grid.Column="2" Name="MonthTitle" Classes="display" Text="{Binding Title}" FontSize="28" Width="206" TextAlignment="Center" VerticalAlignment="Center" />
+      <Button Grid.Column="3" Name="LaterButton" Content="›" FontSize="20" Padding="14,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" Command="{Binding LaterCommand}" ToolTip.Tip="Month after" AutomationProperties.Name="Month after" />
+      <Button Grid.Column="4" Name="TodayButton" Content="Back to this month" Command="{Binding BackToTodayCommand}" />
+      <TextBlock Grid.Column="5" Name="TodayText" Classes="quiet" Text="{Binding TodayText}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,320" ColumnSpacing="14">
+      <Border Classes="panel" Padding="12"><Grid RowDefinitions="Auto,*,Auto">
+        <ItemsControl ItemsSource="{Binding Weekdays}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="quiet" Text="{Binding}" FontSize="13" Margin="8,0,0,6" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <ItemsControl Grid.Row="1" Name="DayGrid" ItemsSource="{Binding Days}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:CalendarDay">
+          <Border Classes="day" Classes.out="{Binding !InMonth}" Classes.today="{Binding IsToday}"><DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,1"><TextBlock Classes="number" Text="{Binding Number}" /><TextBlock Grid.Column="1" Text="Today" IsVisible="{Binding IsToday}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid>
+            <ScrollViewer><ItemsControl ItemsSource="{Binding Shows}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:CalendarShow">
+              <Button Name="ShowButton" Classes="show" Classes.tv="{Binding IsTv}" Classes.event="{Binding IsEvent}" Classes.done="{Binding IsDone}" Classes.big="{Binding WasEvent}" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4"><TextBlock Text="{Binding Name}" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="1" Classes="display" Text="{Binding Rating}" IsVisible="{Binding IsDone}" FontSize="15" VerticalAlignment="Center" /></Grid>
+              </Button>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+          </DockPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <StackPanel Grid.Row="2" Name="Legend" Orientation="Horizontal" Spacing="18" Margin="6,10,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="7"><Border Classes="key tv" /><TextBlock Classes="quiet" Text="Television" FontSize="13" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="7"><Border Classes="key event" /><TextBlock Classes="quiet" Text="Pay-per-view or event" FontSize="13" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="7"><Border Classes="key done" /><TextBlock Classes="quiet" Text="Finished, with its rating" FontSize="13" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="7"><Border Classes="key today" /><TextBlock Classes="quiet" Text="Today" FontSize="13" /></StackPanel>
+        </StackPanel>
+      </Grid></Border>
+      <Border Grid.Column="1" Classes="panel"><Panel>
+        <TextBlock Classes="quiet" IsVisible="{Binding !HasChosen}" Text="Nothing is scheduled this month." TextWrapping="Wrap" />
+        <ScrollViewer IsVisible="{Binding HasChosen}"><StackPanel Spacing="10">
+          <StackPanel><TextBlock Name="ShowName" Classes="display" Text="{Binding ShowName}" FontSize="30" TextWrapping="Wrap" /><TextBlock Name="ShowDate" Text="{Binding ShowDate}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding ShowKind}" TextWrapping="Wrap" /></StackPanel>
+          <StackPanel IsVisible="{Binding IsDone}" Spacing="10"><StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Name="ShowRated" Classes="display" Text="{Binding ShowRated}" FontSize="60" Margin="0,-12,0,-8" /><TextBlock Text="{Binding ShowVerdict}" VerticalAlignment="Center" FontWeight="SemiBold" /></StackPanel>
+            <Button Name="ResultsButton" Classes="add" Content="See the full results" Command="{Binding OpenShowCommand}" /></StackPanel>
+          <StackPanel IsVisible="{Binding !IsDone}" Spacing="10">
+            <TextBlock Name="ShowState" Classes="display" Text="{Binding ShowState}" FontSize="24" />
+            <Button Name="BookButton" Classes="go" IsVisible="{Binding IsWaiting}" Content="{Binding BookText}" Command="{Binding OpenShowCommand}" />
+            <TextBlock IsVisible="{Binding IsFuture}" Classes="quiet" Text="You can book it when the day comes." TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ShowSize}" TextWrapping="Wrap" /><TextBlock Name="ShowLength" Text="{Binding ShowLength}" TextWrapping="Wrap" /><TextBlock Text="{Binding ShowNeeds}" TextWrapping="Wrap" />
+            <TextBlock Name="DateNote" Classes="quiet" IsVisible="{Binding HasDateNote}" Text="{Binding DateNote}" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel></ScrollViewer>
+      </Panel></Border>
+    </Grid>
+  </Grid>
+</UserControl>

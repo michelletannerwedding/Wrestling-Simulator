@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views"
+             x:Class="WrestlingSim.App.Views.AngleEditView" x:DataType="vm:AngleEditViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Cancel" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="{Binding Heading}" TextTrimming="CharacterEllipsis" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="12*,19*,19*" ColumnSpacing="14">
+      <v:RosterPanel x:Name="People" DataContext="{Binding Roster}" />
+
+      <!-- What happens, and who is in it -->
+      <Border Grid.Column="1" Classes="panel" Padding="0">
+        <ScrollViewer Name="BookingScroll">
+          <StackPanel Spacing="14" Margin="16,14,16,14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="display" Text="The segment" FontSize="20" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ClearButton" Classes="small" Content="Clear all" Command="{Binding ClearAllCommand}" />
+            </Grid>
+            <StackPanel>
+              <TextBlock Classes="label" Text="What happens" />
+              <ComboBox Name="TypeBox" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" MaxDropDownHeight="520">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:AngleChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Name="TypeHint" Classes="quiet" Text="{Binding Hint}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="label" Text="Where" />
+              <WrapPanel>
+                <RadioButton Name="InRing" Classes="wins" Content="In the ring" GroupName="place" IsChecked="{Binding InRing}" MinHeight="0" MinWidth="0" Margin="0,0,18,0" />
+                <RadioButton Name="Backstage" Classes="wins" Content="Backstage" GroupName="place" IsChecked="{Binding IsBackstage}" MinHeight="0" MinWidth="0" />
+              </WrapPanel>
+              <TextBlock Classes="quiet" IsVisible="{Binding IsBackstage}" Text="The people in the building react less to something on the big screen." FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+              <StackPanel Name="PeopleCast" DataContext="{Binding People}" x:DataType="vm:CastViewModel" IsVisible="{Binding IsOpen}" Spacing="6">
+                <TextBlock Classes="display" Text="{Binding Title}" FontSize="17" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding SlotsShown}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Name="OthersCast" DataContext="{Binding Others}" x:DataType="vm:CastViewModel" IsVisible="{Binding IsOpen}" Spacing="6">
+                <TextBlock Classes="display" Text="{Binding Title}" FontSize="17" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding SlotsShown}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              </StackPanel>
+            </Grid>
+            <StackPanel IsVisible="{Binding IsChallenge}">
+              <TextBlock Classes="label" Text="When they want the match" />
+              <WrapPanel>
+                <RadioButton Name="ForTonight" Classes="wins" Content="Tonight" GroupName="when" IsChecked="{Binding ForTonight}" MinHeight="0" MinWidth="0" Margin="0,0,18,0" />
+                <RadioButton Name="ForLater" Classes="wins" Content="At a later show" GroupName="when" IsChecked="{Binding ForLater}" MinHeight="0" MinWidth="0" />
+              </WrapPanel>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasResponse}">
+              <TextBlock Classes="label" Text="How it ends" />
+              <ComboBox Name="ResponseBox" ItemsSource="{Binding Responses}" SelectedItem="{Binding Response}"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ResponseChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+            </StackPanel>
+            <StackPanel Name="SaversCast" DataContext="{Binding Savers}" x:DataType="vm:CastViewModel" IsVisible="{Binding IsOpen}" Spacing="6">
+                <TextBlock Classes="display" Text="{Binding Title}" FontSize="17" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding SlotsShown}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              </StackPanel>
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Time limit" Margin="0" /><TextBlock Grid.Column="1" Name="MinutesText" Text="{Binding MinutesText}" FontWeight="SemiBold" /></Grid>
+              <Slider Name="Length" Minimum="1" Maximum="20" Value="{Binding Minutes}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="2" Margin="0,-4,0,-10" />
+              <TextBlock Name="RoomText" Classes="quiet" Text="{Binding RoomText}" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- What it does to the card -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="14">
+        <Border Classes="panel"><StackPanel Spacing="10">
+          <Button Name="SaveButton" Classes="go" Content="{Binding SaveText}" Command="{Binding SaveToCardCommand}" />
+          <TextBlock Name="GuessText" Text="{Binding Guess}" IsVisible="{Binding HasGuess}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" ToolTip.Tip="The road agent's guess. It leaves out luck, chemistry and how hard everyone will really work." />
+          <TextBlock Name="CardTimeText" Text="{Binding CardTime}" TextWrapping="Wrap" />
+        </StackPanel></Border>
+        <Border Grid.Row="1" Classes="panel"><DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="display" Text="Road agent's notes" FontSize="20" Margin="0,0,0,8" />
+          <ScrollViewer><StackPanel Spacing="8">
+            <TextBlock Name="MissingText" Classes="quiet" Text="{Binding MissingText}" IsVisible="{Binding !IsReady}" TextWrapping="Wrap" />
+            <TextBlock Classes="quiet" Text="No concerns about this one." IsVisible="{Binding NoCardNotes}" TextWrapping="Wrap" />
+            <ItemsControl Name="CardNotes" ItemsSource="{Binding CardNotes}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+              <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></Border>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          </StackPanel></ScrollViewer>
+        </DockPanel></Border>
+      </Grid>
+    </Grid>
+  </Grid>
+  <Canvas IsHitTestVisible="False"><Border Name="Ghost" IsVisible="False" Background="{StaticResource RopeBlue}" CornerRadius="4" Padding="10,6"><TextBlock Name="GhostText" Foreground="White" FontWeight="SemiBold" /></Border></Canvas>
+  </Panel>
+</UserControl>

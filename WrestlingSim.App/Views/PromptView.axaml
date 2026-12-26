@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:e="using:WrestlingSim.Engine"
+             x:Class="WrestlingSim.App.Views.PromptView" x:DataType="vm:RecordsViewModel">
+  <!-- Covers the screen while a question is open -->
+  <Border IsVisible="{Binding HasPrompt}" Background="#B0101826">
+    <Border DataContext="{Binding Prompt}" x:DataType="vm:Prompt" Name="PromptPanel" Classes="panel" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,20" BorderBrush="{StaticResource Post}" BorderThickness="1"><StackPanel Spacing="12">
+      <TextBlock Name="PromptTitle" Classes="display" Text="{Binding Title}" FontSize="24" TextWrapping="Wrap" />
+      <TextBlock Name="PromptText" Text="{Binding Text}" TextWrapping="Wrap" />
+      <TextBox Name="PromptInput" IsVisible="{Binding HasInput}" Text="{Binding Input}" MaxLength="40" />
+      <StackPanel IsVisible="{Binding HasChoices}"><TextBlock Classes="label" Text="{Binding ChoiceLabel}" /><ComboBox Name="PromptChoice" ItemsSource="{Binding Choices}" SelectedItem="{Binding Input}" /></StackPanel>
+      <TextBlock Name="PromptProblem" Classes="badly" IsVisible="{Binding HasProblem}" Text="{Binding Problem}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,6,0,0">
+        <Button Name="PromptNo" Content="Cancel" Command="{Binding NoCommand}" /><Button Name="PromptYes" Classes="strong" Content="{Binding YesText}" Command="{Binding YesCommand}" IsDefault="True" />
+      </StackPanel>
+    </StackPanel></Border>
+  </Border>
+</UserControl>

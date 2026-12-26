@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.BookingView" x:DataType="vm:BookingViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="{Binding BackText}" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="{Binding Show.Name}" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Column="2" Name="DateText" Classes="quiet" Text="{Binding DateText}" FontSize="16" Margin="14,5,0,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="3" Classes="quiet" Text="Saved as you go" VerticalAlignment="Center" HorizontalAlignment="Right" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,360" ColumnSpacing="14">
+      <Border Classes="panel" Padding="0"><DockPanel>
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*,Auto" ColumnSpacing="10" Margin="16,10,16,14">
+          <Button Name="AddButton" Classes="add" Content="Add a match" Command="{Binding AddLastCommand}" />
+          <Button Grid.Column="1" Name="AddAngleButton" Classes="add" Content="Add an interview or angle" Command="{Binding AddAngleLastCommand}" />
+          <Button Grid.Column="2" Name="ClearCard" Content="Clear card" Command="{Binding ClearCommand}" VerticalAlignment="Stretch" VerticalContentAlignment="Center" />
+        </Grid>
+        <Border Name="UndoBar" DockPanel.Dock="Bottom" IsVisible="{Binding HasUndo}" Background="{StaticResource Well}" CornerRadius="4" Padding="12,6" Margin="16,10,16,0">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding UndoText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" /><Button Grid.Column="1" Name="UndoButton" Classes="small" Content="Put it back" Command="{Binding UndoCommand}" /></Grid>
+        </Border>
+        <Panel>
+          <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30" Spacing="6">
+            <TextBlock Classes="display" Text="Nothing booked yet" FontSize="26" TextAlignment="Center" />
+            <TextBlock Classes="quiet" Text="Book matches, interviews and angles in any order, then drag them into the running order you want. The last match is the main event." TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440" />
+          </StackPanel>
+          <ScrollViewer Name="CardScroll"><ItemsControl Name="CardList" ItemsSource="{Binding Rows}" Margin="16,8,16,0"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SegmentRow">
+            <StackPanel>
+              <Grid Classes="insert" ColumnDefinitions="*,Auto,Auto,*" ColumnSpacing="4" Background="Transparent"><Border Classes="line" />
+                <Button Grid.Column="1" Name="InsertButton" Classes="insert" Content="+ match" Command="{Binding AddAboveCommand}" ToolTip.Tip="Add a match here" AutomationProperties.Name="Add a match here" />
+                <Button Grid.Column="2" Name="InsertAngleButton" Classes="insert" Content="+ interview or angle" Command="{Binding AddAngleAboveCommand}" ToolTip.Tip="Add an interview or angle here" AutomationProperties.Name="Add an interview or angle here" />
+                <Border Grid.Column="3" Classes="line" /></Grid>
+              <Border Name="SegmentCard" Focusable="True" Classes="segment" Classes.main="{Binding IsMain}" Classes.angle="{Binding !IsMatch}" Classes.unfinished="{Binding IsUnfinished}"><Grid ColumnDefinitions="Auto,44,*,Auto,Auto" ColumnSpacing="12">
+                <TextBlock Classes="quiet" Text="⠿" FontSize="20" VerticalAlignment="Center" ToolTip.Tip="Drag to change the order, or click the segment and use the up and down arrow keys" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Classes="display" Text="{Binding Number}" FontSize="24" TextAlignment="Center" /><TextBlock Classes="quiet" Text="{Binding Start}" FontSize="12" TextAlignment="Center" ToolTip.Tip="When it starts, without commercials" /></StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Name="LabelText" Text="{Binding Label}" Foreground="{StaticResource Quiet}" FontWeight="SemiBold" FontSize="12" IsVisible="{Binding HasLabel}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="quiet" Text="{Binding Detail}" FontSize="13" TextWrapping="Wrap" />
+                  <TextBlock Name="GuessText" Text="{Binding Guess}" IsVisible="{Binding HasGuess}" FontSize="13" TextWrapping="Wrap" ToolTip.Tip="The road agent's guess. It leaves out luck, chemistry and how hard everyone will really work." />
+                  <TextBlock Classes="badly" Text="{Binding Problem}" IsVisible="{Binding IsUnfinished}" FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{Binding Minutes}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Button Name="EditButton" Classes="small" Content="Edit" Command="{Binding EditCommand}" /><Button Name="RemoveButton" Classes="small" Content="Remove" Command="{Binding RemoveCommand}" /></StackPanel>
+              </Grid></Border>
+            </StackPanel>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+        </Panel>
+      </DockPanel></Border>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+        <Border Classes="panel"><StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Name="BookedText" Classes="display" Text="{Binding BookedText}" FontSize="60" Margin="0,-12,0,-8" /><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding OfText}" /><TextBlock Name="LeftText" Classes.badly="{Binding IsOver}" Text="{Binding LeftText}" FontWeight="SemiBold" FontSize="16" /></StackPanel></StackPanel>
+          <ProgressBar Name="Clock" Maximum="{Binding Available}" Value="{Binding Booked, Mode=OneWay}" Foreground="{StaticResource RopeWhite}" Height="10" />
+          <TextBlock Name="EmptyText" Classes="badly" IsVisible="{Binding HasEmpty}" Text="{Binding EmptyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding CountText}" Margin="0,4,0,0" />
+          <TextBlock Classes="quiet" Text="{Binding AirText}" FontSize="13" TextWrapping="Wrap" />
+          <TextBlock Classes="quiet" Text="{Binding CrowdText}" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel></Border>
+        <Border Grid.Row="1" Classes="panel"><DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="display" Text="Road agent's notes" FontSize="20" Margin="0,0,0,8" />
+          <TextBlock DockPanel.Dock="Top" Classes="quiet" IsVisible="{Binding NoNotes}" Text="No concerns. The card is ready." TextWrapping="Wrap" />
+          <ScrollViewer><ItemsControl Name="NoteList" ItemsSource="{Binding Notes}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:NoteLine">
+            <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6"><StackPanel><TextBlock Classes="badly" Text="Fix before the show" FontWeight="SemiBold" FontSize="12" IsVisible="{Binding Stops}" /><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></StackPanel></Border>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+        </DockPanel></Border>
+        <Button Grid.Row="2" Name="StartShow" Classes="go" Content="Start the show" Command="{Binding StartShowCommand}" />
+      </Grid>
+    </Grid>
+  </Grid>
+  <Canvas IsHitTestVisible="False">
+    <Border Name="DropLine" IsVisible="False" Background="{StaticResource RopeWhite}" Height="4" CornerRadius="2" />
+    <Border Name="Ghost" IsVisible="False" Background="{StaticResource RopeBlue}" CornerRadius="4" Padding="10,6"><TextBlock Name="GhostText" Foreground="White" FontWeight="SemiBold" /></Border>
+  </Canvas>
+  </Panel>
+</UserControl>

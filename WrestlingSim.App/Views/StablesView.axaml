@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:e="using:WrestlingSim.Engine"
+             x:Class="WrestlingSim.App.Views.StablesView" x:DataType="vm:StablesViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main screen" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="Stables" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Promotion}" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="14">
+      <Border Classes="panel"><DockPanel>
+        <CheckBox DockPanel.Dock="Top" Name="EndedBox" Content="Show disbanded stables" IsChecked="{Binding WithEnded}" MinHeight="0" Margin="0,0,0,8" />
+        <Button DockPanel.Dock="Bottom" Name="NewButton" Classes="add" Content="Add a stable" Command="{Binding NewCommand}" Margin="0,10,0,0" />
+        <ListBox Name="StableList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Chosen}"><ListBox.ItemTemplate><DataTemplate x:DataType="vm:StableRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3"><StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Leader}" FontSize="13" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Tag}" FontSize="12" /></StackPanel><TextBlock Grid.Column="1" Classes="display" Text="{Binding Popularity}" FontSize="24" VerticalAlignment="Center" ToolTip.Tip="Popularity, 0 to 100" /></Grid>
+        </DataTemplate></ListBox.ItemTemplate></ListBox>
+      </DockPanel></Border>
+      <Border Grid.Column="1" Classes="panel" Padding="0"><Panel>
+        <TextBlock Name="NoneText" Classes="quiet" IsVisible="{Binding HasNone}" Text="You have no stables. Add one on the left." Margin="20" TextWrapping="Wrap" />
+        <ScrollViewer IsVisible="{Binding IsLooking}"><StackPanel Name="StablePanel" IsVisible="{Binding HasChosen}" Margin="20,16" Spacing="16">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel><TextBlock Name="StableName" Classes="display" Text="{Binding StableName}" FontSize="32" TextWrapping="Wrap" /><TextBlock Name="SizeText" Text="{Binding Size}" TextWrapping="Wrap" /><TextBlock Name="ReputationText" IsVisible="{Binding HasReputation}" Classes="quiet" Text="{Binding Reputation}" TextWrapping="Wrap" /></StackPanel>
+            <StackPanel Grid.Column="1" Width="130" IsVisible="{Binding HasPopularity}"><TextBlock Name="PopularityText" Classes="display" Text="{Binding PopularityText}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" /><TextBlock Classes="quiet" Text="popularity" FontSize="13" TextAlignment="Center" Margin="0,0,0,4" /><ProgressBar Value="{Binding Popularity, Mode=OneWay}" Foreground="{StaticResource RopeWhite}" /></StackPanel>
+          </Grid>
+          <StackPanel Name="Tabs" Orientation="Horizontal" Margin="0,-6,0,-6"><Button Name="OverviewTab" Classes="chip" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding ShowOverviewCommand}" /><Button Name="HistoryTab" Classes="chip" Classes.on="{Binding IsHistory}" Content="History" Command="{Binding ShowHistoryCommand}" /></StackPanel>
+          <StackPanel IsVisible="{Binding IsOverview}" Spacing="16">
+          <Button Name="ReformButton" Content="Bring it back" IsVisible="{Binding IsOver}" Command="{Binding ReformCommand}" />
+          <WrapPanel IsVisible="{Binding IsOn}" ItemSpacing="8" LineSpacing="8"><Button Name="RenameButton" Content="Rename" Command="{Binding RenameCommand}" /><Button Name="DisbandButton" Content="Disband" Command="{Binding DisbandCommand}" /></WrapPanel>
+          <Grid IsVisible="{Binding IsOn}" ColumnDefinitions="*,*,*" ColumnSpacing="14">
+            <StackPanel><TextBlock Classes="label" Text="Leader" /><ComboBox Name="LeaderBox" ItemsSource="{Binding Leaders}" SelectedItem="{Binding Leader}" MaxDropDownHeight="440" /></StackPanel>
+            <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Alignment" /><ComboBox Name="AlignmentBox" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Add a member" /><Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"><ComboBox Name="JoinBox" ItemsSource="{Binding Others}" SelectedItem="{Binding Joining}" IsTextSearchEnabled="True" TextSearch.TextBinding="{Binding Name, DataType=e:Worker}" PlaceholderText="Pick someone" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="e:Worker"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox><Button Grid.Column="1" Name="AddButton" Content="Add" Command="{Binding AddCommand}" /></Grid></StackPanel>
+          </Grid>
+          <TextBlock Name="MismatchText" Classes="quiet" IsVisible="{Binding HasMismatch}" Text="{Binding Mismatch}" TextWrapping="Wrap" />
+          <StackPanel IsVisible="{Binding IsOn}"><TextBlock Classes="display" Text="Members" FontSize="18" Margin="0,0,0,6" />
+            <ItemsControl Name="MemberList" ItemsSource="{Binding Members}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MemberCard">
+              <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,8" Margin="0,0,0,6"><Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14"><StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" /><TextBlock Classes="quiet" Text="{Binding About}" FontSize="13" TextWrapping="Wrap" /></StackPanel><Panel Grid.Column="1" Width="180" VerticalAlignment="Center"><TextBlock Text="Leader" IsVisible="{Binding Leads}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0" /><ComboBox Name="RoleBox" IsVisible="{Binding Follows}" ItemsSource="{x:Static vm:MemberCard.Roles}" SelectedItem="{Binding Role}" /></Panel><Button Grid.Column="2" Name="RemoveButton" Classes="small" Content="Remove" Command="{Binding Remove}" VerticalAlignment="Center" /></Grid></Border>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding IsHistory}" Spacing="16">
+          <TextBlock Name="NoPast" Classes="quiet" IsVisible="{Binding !HasPast}" Text="Nothing on record yet." />
+          <StackPanel IsVisible="{Binding HasFormer}"><TextBlock Classes="display" Text="Former members" FontSize="18" Margin="0,0,0,4" />
+            <ItemsControl Name="FormerList" ItemsSource="{Binding Former}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:PastRow"><Grid ColumnDefinitions="200,120,*" ColumnSpacing="10" Margin="0,2"><TextBlock Text="{Binding When}" FontWeight="SemiBold" /><TextBlock Grid.Column="1" Classes="quiet" Text="{Binding What}" /><TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasPast}"><TextBlock Classes="display" Text="What happened in it" FontSize="18" Margin="0,0,0,4" />
+              <ItemsControl Name="PastList" ItemsSource="{Binding Past}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:PastRow"><Grid ColumnDefinitions="110,170,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding When}" /><TextBlock Grid.Column="1" Text="{Binding What}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          </StackPanel>
+        </StackPanel></ScrollViewer>
+        <ScrollViewer IsVisible="{Binding IsCreating}"><StackPanel Name="CreatePanel" Margin="20,16" Spacing="14" MaxWidth="560" HorizontalAlignment="Left">
+          <TextBlock Classes="display" Text="A new stable" FontSize="28" />
+          <StackPanel><TextBlock Classes="label" Text="Name" /><TextBox Name="NewName" Text="{Binding NewName}" MaxLength="40" /></StackPanel>
+          <TextBlock Classes="quiet" Text="Add its members and choose a leader next." />
+          <TextBlock Name="CreateProblem" Classes="badly" IsVisible="{Binding HasCreateProblem}" Text="{Binding CreateProblem}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10"><Button Name="CreateButton" Classes="strong" Content="Add the stable" Command="{Binding CreateCommand}" /><Button Name="CloseButton" Content="Cancel" Command="{Binding CloseFormCommand}" /></StackPanel>
+        </StackPanel></ScrollViewer>
+      </Panel></Border>
+    </Grid>
+  </Grid>
+  <v:PromptView />
+  </Panel>
+</UserControl>

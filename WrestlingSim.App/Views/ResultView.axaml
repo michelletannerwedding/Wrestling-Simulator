@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:WrestlingSim.Shows" x:Class="WrestlingSim.App.Views.ResultView" x:DataType="s:ResultCard">
+  <StackPanel Name="ResultPanel" Margin="18,14" Spacing="12">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="Headline" Classes="display" Text="{Binding Headline}" FontSize="26" TextWrapping="Wrap" />
+        <TextBlock Classes="quiet" Text="{Binding Setting}" TextWrapping="Wrap" Margin="0,4,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Name="FinalScore" Classes="display" Text="{Binding Final}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" />
+        <TextBlock Name="StarText" Text="{Binding Stars}" FontWeight="SemiBold" TextAlignment="Center" />
+        <TextBlock Classes="quiet" Text="final rating" FontSize="13" TextAlignment="Center" />
+      </StackPanel>
+    </Grid>
+    <Border IsVisible="{Binding HasRecap}" Background="{StaticResource Well}" CornerRadius="4" Padding="14,10"><TextBlock Name="Recap" Text="{Binding Recap}" TextWrapping="Wrap" /></Border>
+    <Panel IsVisible="{Binding HasBelt}"><Border Name="BeltPanel" DataContext="{Binding Belt}" x:DataType="s:BeltCard" Background="{StaticResource Well}" CornerRadius="4" Padding="14,10"><StackPanel>
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="display" Text="{Binding Title}" FontSize="18" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Name="BeltImage" Text="{Binding Image}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" /></Grid>
+      <TextBlock Name="BeltStory" Text="{Binding Story}" TextWrapping="Wrap" Margin="0,0,0,4" />
+      <ItemsControl ItemsSource="{Binding Reasons}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,1"><TextBlock Classes="quiet" Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel></Border></Panel>
+    <Grid ColumnDefinitions="Auto,*,34" RowDefinitions="26,26,26" ColumnSpacing="12">
+      <TextBlock Text="Wrestling quality" VerticalAlignment="Center" /><ProgressBar MinWidth="0" Grid.Column="1" Value="{Binding Wrestling}" Foreground="{StaticResource RopeWhite}" /><TextBlock Grid.Column="2" Text="{Binding Wrestling, StringFormat=F0}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
+      <TextBlock Grid.Row="1" Text="Crowd reaction" VerticalAlignment="Center" /><ProgressBar MinWidth="0" Grid.Row="1" Grid.Column="1" Value="{Binding Crowd}" Foreground="{StaticResource RopeWhite}" /><TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Crowd, StringFormat=F0}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
+      <TextBlock Grid.Row="2" Text="Booking" VerticalAlignment="Center" /><ProgressBar MinWidth="0" Grid.Row="2" Grid.Column="1" Value="{Binding Booking}" Foreground="{StaticResource RopeWhite}" /><TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Booking, StringFormat=F0}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Name="FitPanel" IsVisible="{Binding HasFits}" Spacing="6">
+      <TextBlock Classes="quiet" Text="{Binding FitTitle}" FontSize="13" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Fits}" Margin="0,0,0,-6">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="s:FitLine">
+          <Border Background="{StaticResource Well}" CornerRadius="4" Padding="10,4" Margin="0,0,6,6"><StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Name}" /><TextBlock Classes.well="{Binding IsGood}" Classes.badly="{Binding IsBad}" Text="{Binding Points}" FontWeight="SemiBold" />
+          </StackPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding HasCrowd}">
+      <TextBlock Classes="display" Text="The crowd" FontSize="18" Margin="0,0,0,4" />
+      <TextBlock Name="CrowdStory" Text="{Binding CrowdStory}" TextWrapping="Wrap" Margin="0,0,0,6" />
+      <ItemsControl Name="CrowdLines" ItemsSource="{Binding CrowdLines}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:CrowdLine">
+        <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,6" Margin="0,0,6,6" ToolTip.Tip="{Binding Detail}"><StackPanel><TextBlock Classes="quiet" Text="{Binding Label}" FontSize="13" TextWrapping="Wrap" /><TextBlock Text="{Binding Word}" FontWeight="SemiBold" TextWrapping="Wrap" /></StackPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <Border IsVisible="{Binding HasEvents}" Background="{StaticResource Well}" CornerRadius="4" Padding="12,8"><TextBlock Text="{Binding Events}" TextWrapping="Wrap" /></Border>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+      <StackPanel>
+        <TextBlock Classes="display" Text="What helped" FontSize="18" Foreground="{StaticResource Good}" Margin="0,0,0,4" />
+        <TextBlock Classes="quiet" IsVisible="{Binding NothingHelped}" Text="Nothing stood out." />
+        <ItemsControl ItemsSource="{Binding Helped}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+        <TextBlock Classes="display" Text="What hurt" FontSize="18" Foreground="{StaticResource Bad}" Margin="0,0,0,4" />
+        <TextBlock Classes="quiet" IsVisible="{Binding NothingHurt}" Text="Nothing serious." />
+        <ItemsControl ItemsSource="{Binding Hurt}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+    </Grid>
+    <StackPanel IsVisible="{Binding HasAgent}">
+      <TextBlock Classes="display" Text="Road agent's notes" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="AgentList" ItemsSource="{Binding Agent}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:AgentNote"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding HasImpact}">
+      <TextBlock Classes="display" Text="Wrestler Impact" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="ImpactList" ItemsSource="{Binding Impact}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ImpactCard">
+        <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6" ToolTip.Tip="{Binding Exact}"><StackPanel Spacing="4">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+          <ItemsControl ItemsSource="{Binding Lines}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ImpactLine">
+            <StackPanel Margin="0,0,8,4"><TextBlock Classes="quiet" Text="{Binding Label}" FontSize="12" /><TextBlock Classes.well="{Binding IsGood}" Classes.badly="{Binding IsBad}" Text="{Binding Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></StackPanel>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock Classes="quiet" IsVisible="{Binding HasWhy}" Text="{Binding Why}" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding HasToll}">
+      <TextBlock Classes="display" Text="What it took out of them" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="TollList" ItemsSource="{Binding Toll}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:TollLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="1" Classes="quiet" Text="{Binding Cost}" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <Panel IsVisible="{Binding HasPre}"><StackPanel Name="PrePanel" DataContext="{Binding Pre}" x:DataType="s:SegmentCard" Spacing="8">
+      <Border Height="1" Background="{StaticResource Edge}" Margin="0,2" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="display" Text="Before the match" FontSize="18" />
+          <TextBlock Name="PreStory" Text="{Binding Story}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Name="PreScore" Classes="display" Text="{Binding Rating}" FontSize="38" Margin="0,-6,0,-4" TextAlignment="Center" />
+          <TextBlock Classes="quiet" Text="scene rating" FontSize="13" TextAlignment="Center" />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+        <ItemsControl ItemsSource="{Binding Reasons}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Effects}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="quiet" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </Grid>
+    </StackPanel></Panel>
+    <Panel IsVisible="{Binding HasPost}"><StackPanel Name="PostPanel" DataContext="{Binding Post}" x:DataType="s:SegmentCard" Spacing="8">
+      <Border Height="1" Background="{StaticResource Edge}" Margin="0,2" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="display" Text="After the match" FontSize="18" />
+          <TextBlock Name="PostStory" Text="{Binding Story}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Name="PostScore" Classes="display" Text="{Binding Rating}" FontSize="38" Margin="0,-6,0,-4" TextAlignment="Center" />
+          <TextBlock Classes="quiet" Text="scene rating" FontSize="13" TextAlignment="Center" />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+        <ItemsControl ItemsSource="{Binding Reasons}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Effects}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="quiet" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </Grid>
+    </StackPanel></Panel>
+  </StackPanel>
+</UserControl>

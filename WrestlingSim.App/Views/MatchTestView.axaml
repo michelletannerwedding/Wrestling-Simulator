@@ -1,0 +1,223 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:e="using:WrestlingSim.Engine" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.MatchTestView" x:DataType="vm:MatchTestViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="{Binding BackText}" Command="{Binding BackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="{Binding Heading}" TextTrimming="CharacterEllipsis" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="12*,19*,19*" ColumnSpacing="14">
+
+      <v:RosterPanel x:Name="People" DataContext="{Binding Roster}" />
+
+      <!-- The booking, from line-up to aftermath -->
+      <Border Grid.Column="1" Classes="panel" Padding="0">
+        <ScrollViewer Name="BookingScroll">
+          <StackPanel Spacing="12" Margin="16,14,16,10">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Classes="display" Text="The match" FontSize="20" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="FillButton" Classes="small" Content="Fill the rest at random" Command="{Binding FillRestCommand}" />
+              <Button Grid.Column="2" Name="ClearButton" Classes="small" Content="Clear all" Command="{Binding ClearAllCommand}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+              <StackPanel><TextBlock Classes="label" Text="Match style" />
+                <ComboBox Name="StyleBox" ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}" MaxDropDownHeight="480">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="e:MatchStyle"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox></StackPanel>
+              <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Match type" /><ComboBox Name="TypeBox" ItemsSource="{Binding MatchTypes}" SelectedItem="{Binding MatchType}" MaxDropDownHeight="480" /></StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,-6,0,0"><TextBlock Name="RewardsText" Classes="quiet" Text="{Binding Rewards}" FontSize="13" TextWrapping="Wrap" /></Grid>
+            <ItemsControl Name="SidesList" ItemsSource="{Binding Sides}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:TwoColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SideViewModel">
+                  <StackPanel Margin="0,0,0,8" Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="display" Text="{Binding Title}" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <RadioButton Grid.Column="1" Classes="wins" Content="Wins" GroupName="winner" IsChecked="{Binding Wins}" IsVisible="{Binding CanWin}" MinHeight="0" MinWidth="0" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Slots}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Name="BeltPanel" IsVisible="{Binding HasBelts}">
+              <TextBlock Classes="label" Text="Title on the line" />
+              <ComboBox Name="BeltBox" ItemsSource="{Binding Belts}" SelectedItem="{Binding Belt}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:BeltChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+              <TextBlock Name="BeltText" Classes.badly="{Binding BeltTrouble}" IsVisible="{Binding HasBeltText}" Text="{Binding BeltText}" TextWrapping="Wrap" Margin="0,5,0,0" />
+              <CheckBox Name="BeltDqBox" IsVisible="{Binding CanBeDq}" IsChecked="{Binding BeltOnDq}" Content="The title can change hands on a disqualification" MinHeight="0" Margin="0,5,0,0" />
+            </StackPanel>
+            <TextBlock Name="NoticeText" Classes="badly" IsVisible="{Binding HasNotice}" Text="{Binding Notice}" TextWrapping="Wrap" />
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Length" Margin="0" /><TextBlock Grid.Column="1" Text="{Binding MinutesText}" FontWeight="SemiBold" /></Grid>
+              <Slider Name="Length" Minimum="1" Maximum="60" Value="{Binding Minutes}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="5" Margin="0,-4,0,-14" />
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Classes="label" Text="Effort" />
+              <WrapPanel Name="EffortPanel">
+                <RadioButton Name="EffortLight" Classes="wins" Content="Light" GroupName="effort" IsChecked="{Binding IsLight}" MinHeight="0" MinWidth="0" Margin="0,0,18,0" />
+                <RadioButton Name="EffortNormal" Classes="wins" Content="Normal" GroupName="effort" IsChecked="{Binding IsNormal}" MinHeight="0" MinWidth="0" Margin="0,0,18,0" />
+                <RadioButton Name="EffortMaximum" Classes="wins" Content="Maximum" GroupName="effort" IsChecked="{Binding IsMaximum}" MinHeight="0" MinWidth="0" />
+              </WrapPanel>
+              <TextBlock Name="EffortText" Classes="quiet" Text="{Binding EffortText}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+              <TextBlock Name="AgentHint" IsVisible="{Binding HasAgentHint}" Text="{Binding AgentHint}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsLight}"><TextBlock Classes="label" Text="What kind of easy match" /><ComboBox Name="LightBox" ItemsSource="{Binding LightKinds}" SelectedItem="{Binding Light}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:LightChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+              <StackPanel><TextBlock Classes="label" Text="Purpose" /><ComboBox Name="PurposeBox" ItemsSource="{Binding Purposes}" SelectedItem="{Binding Purpose}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PurposeChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+              <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="How they work it" /><ComboBox Name="InstructionBox" ItemsSource="{Binding Instructions}" SelectedItem="{Binding Instruction}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:InstructionChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+            </Grid>
+            <StackPanel IsVisible="{Binding IsTest}"><TextBlock Classes="label" Text="Show" /><ComboBox Name="ShowBox" ItemsSource="{Binding Shows}" SelectedItem="{Binding Show}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Level"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+
+            <Border Height="1" Background="{StaticResource Edge}" />
+            <StackPanel><TextBlock Classes="display" Text="Before the match" FontSize="20" Margin="0,0,0,6" />
+              <ComboBox Name="OpenerBox" ItemsSource="{Binding Openers}" SelectedItem="{Binding Opener}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:OpenerChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasWho}"><TextBlock Classes="label" Text="{Binding WhoTitle}" />
+              <ComboBox Name="WhoBox" ItemsSource="{Binding Whos}" SelectedItem="{Binding Who}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:WhoChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Name="Guests" DataContext="{Binding Guests}" x:DataType="vm:HelperGroup" IsVisible="{Binding IsOpen}">
+              <TextBlock Classes="label" Text="Who comes out" />
+              <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:TwoColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasOpener}">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Time limit" Margin="0" /><TextBlock Grid.Column="1" Text="{Binding PreMinutesText}" FontWeight="SemiBold" /></Grid>
+              <Slider Name="PreLength" Minimum="1" Maximum="20" Value="{Binding PreMinutes}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="2" Margin="0,-4,0,-14" />
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Edge}" />
+            <StackPanel><TextBlock Classes="display" Text="How it ends" FontSize="20" Margin="0,0,0,6" />
+              <ComboBox Name="EndingBox" ItemsSource="{Binding Finishes}" SelectedItem="{Binding Ending}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:FinishChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Name="RecentPanel" IsVisible="{Binding AsksRecent}"><TextBlock Classes="label" Text="Their recent matches without a winner" /><ComboBox Name="RecentBox" ItemsSource="{Binding Recents}" SelectedItem="{Binding Recent}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:RecentChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+            <StackPanel IsVisible="{Binding HasInterference}"><TextBlock Classes="label" Text="What the interference does" />
+              <ComboBox Name="InterferenceBox" ItemsSource="{Binding Interferences}" SelectedItem="{Binding Interference}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:InterferenceChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Name="Interferers" DataContext="{Binding Interferers}" x:DataType="vm:HelperGroup" IsVisible="{Binding IsOpen}">
+              <TextBlock Classes="label" Text="Who interferes" />
+              <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:TwoColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Edge}" />
+            <StackPanel><TextBlock Classes="display" Text="After the match" FontSize="20" Margin="0,0,0,6" />
+              <ComboBox Name="SceneBox" ItemsSource="{Binding Scenes}" SelectedItem="{Binding Scene}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="s:SceneChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Name="RunIns" DataContext="{Binding RunIns}" x:DataType="vm:HelperGroup" IsVisible="{Binding IsOpen}">
+              <TextBlock Classes="label" DataContext="{Binding $parent[v:MatchTestView].((vm:MatchTestViewModel)DataContext)}" x:DataType="vm:MatchTestViewModel" Text="{Binding RunInTitle}" />
+              <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:TwoColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasResponse}"><TextBlock Classes="label" Text="How it stops" />
+              <ComboBox Name="ResponseBox" ItemsSource="{Binding Responses}" SelectedItem="{Binding Response}" MaxDropDownHeight="440">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ResponseChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Name="Savers" DataContext="{Binding Savers}" x:DataType="vm:HelperGroup" IsVisible="{Binding IsOpen}">
+              <TextBlock Classes="label" Text="Who makes the save" />
+              <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:TwoColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SlotViewModel"><v:SlotView /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasScene}">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Length" Margin="0" /><TextBlock Grid.Column="1" Text="{Binding PostMinutesText}" FontWeight="SemiBold" /></Grid>
+              <Slider Name="PostLength" Minimum="1" Maximum="15" Value="{Binding PostMinutes}" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="2" Margin="0,-4,0,-14" />
+            </StackPanel>
+
+            <Border IsVisible="{Binding IsTest}" Height="1" Background="{StaticResource Edge}" />
+            <CheckBox Name="SituationBox" IsVisible="{Binding IsTest}" Content="Test settings: title, feud, mood and tiredness" MinHeight="0" />
+            <StackPanel IsVisible="{Binding #SituationBox.IsChecked}" Spacing="12">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                <StackPanel><TextBlock Classes="label" Text="Title" /><ComboBox Name="TitleBox" ItemsSource="{Binding Titles}" SelectedItem="{Binding Title}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Level"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Feud" /><ComboBox Name="FeudBox" ItemsSource="{Binding Feuds}" SelectedItem="{Binding Feud}" MaxDropDownHeight="440"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:FeudChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+              </Grid>
+              <TextBlock Classes="quiet" IsVisible="{Binding !HasTonight}" Text="Add wrestlers to set how they feel tonight." TextWrapping="Wrap" />
+              <ItemsControl Name="TonightList" ItemsSource="{Binding TonightRows}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:TonightViewModel">
+                <StackPanel Margin="0,0,0,10" Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /><CheckBox Grid.Column="1" Content="Asked too often" IsChecked="{Binding AskedTooOften}" MinHeight="0" /></Grid>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <ComboBox ItemsSource="{Binding Source={x:Static vm:TonightViewModel.Moods}}" SelectedItem="{Binding Mood}"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Level"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Source={x:Static vm:TonightViewModel.Energies}}" SelectedItem="{Binding Energy}"><ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Level"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                  </Grid>
+                </StackPanel>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              <Button Name="OrdinaryButton" Classes="small" Content="Back to an ordinary night" Command="{Binding OrdinaryNightCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Run it, and what happened -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="14" IsVisible="{Binding IsTest}">
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
+            <Button Name="RunButton" Classes="go" Content="Run match" Command="{Binding RunMatchCommand}" />
+            <CheckBox Name="BackstageBox" IsChecked="{Binding BackstageOn}" Content="Wrestlers can refuse, hold back or cause trouble" MinHeight="0" />
+            <TextBlock Name="WarningText" Classes="badly" IsVisible="{Binding HasWarning}" Text="{Binding Warning}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Classes="panel" Padding="0">
+          <Panel>
+            <TextBlock Name="HintText" Classes="quiet" Text="{Binding Hint}" IsVisible="{Binding ShowHint}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24" />
+            <StackPanel Name="RefusalPanel" IsVisible="{Binding HasRefusal}" VerticalAlignment="Center" Margin="28" Spacing="10">
+              <TextBlock Name="RefusalTitle" Classes="display" Text="{Binding Refusal.Title, FallbackValue=''}" FontSize="26" TextWrapping="Wrap" />
+              <TextBlock Classes="quiet" Text="{Binding Refusal.Why, FallbackValue=''}" TextWrapping="Wrap" Margin="0,0,0,8" />
+              <Button Name="LetWinButton" Classes="choice" Command="{Binding LetThemWinCommand}"><TextBlock Text="{Binding Refusal.LetWin, FallbackValue=''}" TextWrapping="Wrap" /></Button>
+              <Button Name="ProtectButton" Classes="choice" Command="{Binding ProtectThemCommand}"><StackPanel><TextBlock Text="Have the winner cheat" /><TextBlock Classes="quiet" FontSize="13" Text="It protects the loser, so a yes is more likely." TextWrapping="Wrap" /></StackPanel></Button>
+              <Button Name="OrderButton" Classes="choice" Command="{Binding OrderThemCommand}"><StackPanel><TextBlock Text="Order it anyway" /><TextBlock Classes="quiet" FontSize="13" Text="Expect little effort. They might ignore the plan and win." TextWrapping="Wrap" /></StackPanel></Button>
+            </StackPanel>
+            <ScrollViewer IsVisible="{Binding HasResult}">
+              <v:ResultView DataContext="{Binding Result}" />
+            </ScrollViewer>
+          </Panel>
+        </Border>
+      </Grid>
+
+      <!-- Booking for a show: what this match does to the card, and what the road agent thinks -->
+      <Grid Name="CardPane" Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="14" IsVisible="{Binding IsCard}">
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
+            <Button Name="SaveButton" Classes="go" Content="{Binding SaveText}" Command="{Binding SaveToCardCommand}" />
+            <TextBlock Name="GuessText" Text="{Binding Guess}" IsVisible="{Binding HasGuess}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" ToolTip.Tip="The road agent's guess. It leaves out luck, chemistry and how hard everyone will really work." />
+            <TextBlock Name="CardTimeText" Text="{Binding CardTime}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Classes="panel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="display" Text="Road agent's notes" FontSize="20" Margin="0,0,0,8" />
+            <ScrollViewer><StackPanel Spacing="8">
+              <TextBlock Name="CardHint" Classes="quiet" Text="{Binding Hint}" IsVisible="{Binding !CanRun}" TextWrapping="Wrap" />
+              <TextBlock Classes="quiet" IsVisible="{Binding CanRun}" Text="The match is run when the show starts. You can come back and change anything before then." TextWrapping="Wrap" />
+              <ItemsControl Name="CardNotes" ItemsSource="{Binding CardNotes}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+                <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></Border>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+  <!-- The name that follows the mouse while dragging -->
+  <Canvas IsHitTestVisible="False"><Border Name="Ghost" IsVisible="False" Background="{StaticResource RopeBlue}" CornerRadius="4" Padding="10,6"><TextBlock Name="GhostText" Foreground="White" FontWeight="SemiBold" /></Border></Canvas>
+  </Panel>
+</UserControl>

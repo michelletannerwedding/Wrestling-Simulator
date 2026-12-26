@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.MeetingView" x:DataType="vm:MeetingViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Back to the card" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="{Binding Show}" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <Border Grid.Row="1" Classes="panel" MaxWidth="860"><DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,14,0,0">
+        <ItemsControl Name="CostList" IsVisible="{Binding HasCosts}" ItemsSource="{Binding Costs}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+          <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,10"><TextBlock Classes="badly" Text="{Binding}" TextWrapping="Wrap" /></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <TextBlock Classes="quiet" Text="{Binding Summary}" TextWrapping="Wrap" />
+        <Button Name="RunShow" Classes="go" Content="Run the show" Command="{Binding RunShowCommand}" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="display" Text="Backstage meeting" FontSize="30" Margin="0,0,0,8" />
+      <ScrollViewer><StackPanel Spacing="12">
+        <TextBlock Name="AgreeText" IsVisible="{Binding AllAgree}" Text="Everyone is happy to go along with the card." FontSize="16" TextWrapping="Wrap" />
+        <TextBlock IsVisible="{Binding !AllAgree}" Text="Someone has a problem with the card. Settle it before the show starts." TextWrapping="Wrap" />
+        <ItemsControl Name="ProblemList" ItemsSource="{Binding Problems}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MeetingRow">
+          <Border Background="{StaticResource Well}" CornerRadius="4" Padding="16,12" Margin="0,0,0,10"><StackPanel Spacing="8">
+            <TextBlock Classes="display" Text="{Binding Title}" FontSize="22" TextWrapping="Wrap" />
+            <TextBlock Classes="quiet" Text="{Binding Why}" TextWrapping="Wrap" />
+            <Button Name="LetWin" Classes="choice" Command="{Binding LetWinCommand}"><TextBlock Text="{Binding LetWinText}" TextWrapping="Wrap" /></Button>
+            <Button Name="Protect" Classes="choice" Command="{Binding ProtectCommand}" IsVisible="{Binding CanProtect}"><StackPanel><TextBlock Text="Have the winner cheat" /><TextBlock Classes="quiet" FontSize="13" Text="It protects the loser, so a yes is more likely." TextWrapping="Wrap" /></StackPanel></Button>
+            <Button Name="Order" Classes="choice" Command="{Binding OrderCommand}"><StackPanel><TextBlock Text="Order it anyway" /><TextBlock Classes="quiet" FontSize="13" Text="Expect little effort. They might ignore the plan and win." TextWrapping="Wrap" /></StackPanel></Button>
+          </StackPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <StackPanel IsVisible="{Binding HasSettled}"><TextBlock Classes="display" Text="Settled" FontSize="18" Margin="0,0,0,4" />
+          <ItemsControl ItemsSource="{Binding Settled}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="quiet" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+      </StackPanel></ScrollViewer>
+    </DockPanel></Border>
+  </Grid>
+</UserControl>

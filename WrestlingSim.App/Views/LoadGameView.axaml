@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.LoadGameView" x:DataType="vm:LoadGameViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main menu" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="Load game" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <Border Grid.Row="1" Classes="panel" MaxWidth="900"><Panel>
+      <TextBlock Name="NoSaves" Classes="quiet" IsVisible="{Binding IsEmpty}" Text="No saved games yet. Start a new game and it saves itself as you book." FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <ScrollViewer><ItemsControl Name="SaveList" ItemsSource="{Binding Saves}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SaveRow">
+        <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,10" Margin="0,0,0,8"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel><TextBlock Text="{Binding Show}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" /><TextBlock Classes="quiet" Text="{Binding State}" /><TextBlock Classes="quiet" Text="{Binding Changed, StringFormat='Last played {0}'}" FontSize="13" /></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !Asking}">
+            <Button Name="OpenSave" Content="Open" Command="{Binding OpenCommand}" /><Button Name="DeleteSave" Content="Delete" Command="{Binding AskCommand}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding Asking}">
+            <TextBlock Text="Delete it for good?" VerticalAlignment="Center" /><Button Name="ReallyDelete" Content="Delete" Command="{Binding DeleteCommand}" /><Button Name="KeepSave" Content="Keep" Command="{Binding KeepCommand}" />
+          </StackPanel>
+        </Grid></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+    </Panel></Border>
+  </Grid>
+</UserControl>

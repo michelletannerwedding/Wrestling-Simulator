@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../WrestlingSim.Data/WrestlingSim.Data.csproj" />
+  </ItemGroup>
+</Project>

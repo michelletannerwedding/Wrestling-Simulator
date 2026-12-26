@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:WrestlingSim.Shows" x:Class="WrestlingSim.App.Views.AngleResultView" x:DataType="s:AngleCard">
+  <StackPanel Name="AnglePanel" Margin="18,14" Spacing="12">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="AngleHeadline" Classes="display" Text="{Binding Headline}" FontSize="26" TextWrapping="Wrap" />
+        <TextBlock Classes="quiet" Text="{Binding Setting}" TextWrapping="Wrap" Margin="0,4,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Name="AngleScore" Classes="display" Text="{Binding Rating}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" />
+        <TextBlock Classes="quiet" Text="segment rating" FontSize="13" TextAlignment="Center" />
+      </StackPanel>
+    </Grid>
+    <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,10"><TextBlock Name="AngleStory" Text="{Binding Story}" TextWrapping="Wrap" /></Border>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+      <StackPanel>
+        <TextBlock Classes="display" Text="What helped" FontSize="18" Foreground="{StaticResource Good}" Margin="0,0,0,4" />
+        <TextBlock Classes="quiet" IsVisible="{Binding NothingHelped}" Text="Nothing stood out." />
+        <ItemsControl ItemsSource="{Binding Helped}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+        <TextBlock Classes="display" Text="What hurt" FontSize="18" Foreground="{StaticResource Bad}" Margin="0,0,0,4" />
+        <TextBlock Classes="quiet" IsVisible="{Binding NothingHurt}" Text="Nothing serious." />
+        <ItemsControl ItemsSource="{Binding Hurt}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+    </Grid>
+    <StackPanel IsVisible="{Binding HasChanges}">
+      <TextBlock Classes="display" Text="What it changed" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="ChangeList" ItemsSource="{Binding Changes}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <StackPanel>
+      <TextBlock Classes="display" Text="The crowd" FontSize="18" Margin="0,0,0,4" />
+      <TextBlock Name="CrowdStory" Text="{Binding CrowdStory}" TextWrapping="Wrap" Margin="0,0,0,6" />
+      <ItemsControl Name="CrowdLines" ItemsSource="{Binding CrowdLines}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:CrowdLine">
+        <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,6" Margin="0,0,6,6" ToolTip.Tip="{Binding Detail}"><StackPanel><TextBlock Classes="quiet" Text="{Binding Label}" FontSize="13" TextWrapping="Wrap" /><TextBlock Text="{Binding Word}" FontWeight="SemiBold" TextWrapping="Wrap" /></StackPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding HasAgent}">
+      <TextBlock Classes="display" Text="Road agent's notes" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="AgentList" ItemsSource="{Binding Agent}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:AgentNote"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+    <StackPanel>
+      <TextBlock Classes="display" Text="Who it changed" FontSize="18" Margin="0,0,0,4" />
+      <ItemsControl Name="ImpactList" ItemsSource="{Binding Impact}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ImpactCard">
+        <Border Background="{StaticResource Well}" CornerRadius="4" Padding="12,8" Margin="0,0,0,6" ToolTip.Tip="{Binding Exact}"><StackPanel Spacing="4">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+          <ItemsControl ItemsSource="{Binding Lines}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ImpactLine">
+            <StackPanel Margin="0,0,8,4"><TextBlock Classes="quiet" Text="{Binding Label}" FontSize="12" /><TextBlock Classes.well="{Binding IsGood}" Classes.badly="{Binding IsBad}" Text="{Binding Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></StackPanel>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock Classes="quiet" IsVisible="{Binding HasWhy}" Text="{Binding Why}" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

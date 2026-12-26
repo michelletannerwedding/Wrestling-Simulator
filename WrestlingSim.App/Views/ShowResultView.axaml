@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:s="using:WrestlingSim.Shows"
+             x:Class="WrestlingSim.App.Views.ShowResultView" x:DataType="vm:ShowResultViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="{Binding BackText}" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="{Binding Report.Show}" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Column="2" Name="DateText" Classes="quiet" Text="{Binding DateText}" FontSize="16" Margin="14,5,0,0" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="14">
+      <Border Classes="panel"><DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="display" Text="Results" FontSize="20" Margin="0,0,0,8" />
+        <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding Live}" Spacing="8" Margin="0,12,0,0">
+          <TextBlock Name="CrowdNow" Text="{Binding CrowdNow}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Name="ComingText" Classes="quiet" Text="{Binding ComingText}" TextWrapping="Wrap" />
+          <Button Name="NextButton" Classes="go" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+          <Button Name="ShowAllButton" Content="Skip to the full results" Command="{Binding ShowAllCommand}" HorizontalAlignment="Center" Classes="small" />
+        </StackPanel>
+        <ListBox Name="ResultList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Chosen}"><ListBox.ItemTemplate><DataTemplate x:DataType="vm:ResultRow">
+          <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="6" Margin="0,3"><TextBlock Classes="quiet" Text="{Binding Number}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" /><TextBlock Classes="quiet" Text="{Binding Note}" FontSize="12" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" /></StackPanel>
+            <TextBlock Grid.Column="2" Classes="display" Text="{Binding Score}" FontSize="24" VerticalAlignment="Center" /></Grid>
+        </DataTemplate></ListBox.ItemTemplate></ListBox>
+      </DockPanel></Border>
+      <Border Grid.Column="1" Classes="panel" Padding="0"><Panel>
+        <ScrollViewer IsVisible="{Binding IsShow}"><StackPanel Name="ShowPanel" Margin="18,14" Spacing="14">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel VerticalAlignment="Center"><TextBlock Name="Verdict" Classes="display" Text="{Binding Report.Verdict}" FontSize="30" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Time}" Margin="0,4,0,0" /><TextBlock Name="CrowdText" Classes="quiet" IsVisible="{Binding HasCrowd}" Text="{Binding Report.Crowd}" TextWrapping="Wrap" /></StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Name="ShowScore" Classes="display" Text="{Binding Rating}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" /><TextBlock Classes="quiet" Text="show rating" FontSize="13" TextAlignment="Center" /></StackPanel>
+          </Grid>
+          <Border Background="{StaticResource Well}" CornerRadius="4" Padding="14,10"><StackPanel><TextBlock Name="MainEventWord" Text="{Binding Report.MainEvent, StringFormat='Main event: {0}'}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Report.MainEventWhy}" TextWrapping="Wrap" /></StackPanel></Border>
+          <StackPanel><TextBlock Classes="display" Text="How the rating adds up" FontSize="18" Margin="0,0,0,4" />
+            <ItemsControl Name="SumList" IsVisible="{Binding HasSum}" ItemsSource="{Binding Report.Sum}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:SumLine">
+              <Border Classes="sum" Classes.total="{Binding IsTotal}"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><StackPanel Classes="sumText" Classes.part="{Binding !IsMain}"><TextBlock Classes.main="{Binding IsMain}" Text="{Binding Label}" TextWrapping="Wrap" /><TextBlock Classes="quiet" FontSize="13" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" /></StackPanel>
+                <TextBlock Grid.Column="1" Classes.main="{Binding IsMain}" Text="{Binding Points}" /></Grid></Border>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <ItemsControl Name="PartList" IsVisible="{Binding HasParts}" ItemsSource="{Binding Report.Parts}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:ReasonLine"><Grid ColumnDefinitions="*,Auto" Margin="0,2"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Points}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel><TextBlock Classes="display" Text="Highlights" FontSize="18" Margin="0,0,0,4" />
+            <ItemsControl Name="AwardList" ItemsSource="{Binding Report.Awards}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:Award"><Grid ColumnDefinitions="190,*,Auto" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding Label}" /><TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" /><TextBlock Grid.Column="2" Text="{Binding Score}" FontWeight="SemiBold" Margin="8,0,0,0" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasTitles}"><TextBlock Classes="display" Text="Championships" FontSize="18" Margin="0,0,0,4" /><ItemsControl Name="TitleList" ItemsSource="{Binding Report.Titles}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasPulse}"><TextBlock Classes="display" Text="The crowd through the night" FontSize="18" /><TextBlock Classes="quiet" Text="How excited they were after each segment, and how much energy they had left" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,6" />
+            <ItemsControl Name="PulseList" ItemsSource="{Binding Report.Pulse}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:CrowdPoint"><Grid ColumnDefinitions="22,*,110,58,92" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="quiet" Text="{Binding Number}" /><TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+              <ProgressBar Grid.Column="2" MinWidth="0" Value="{Binding Heat, Mode=OneWay}" Foreground="{StaticResource RopeWhite}" VerticalAlignment="Center" /><TextBlock Grid.Column="3" Text="{Binding HeatWord}" FontWeight="SemiBold" /><TextBlock Grid.Column="4" Classes="quiet" Text="{Binding Energy}" />
+            </Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasStories}"><TextBlock Classes="display" Text="Storylines" FontSize="18" Margin="0,0,0,4" /><ItemsControl Name="StoryList" ItemsSource="{Binding Report.Stories}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasInjuries}"><TextBlock Classes="display" Text="Injuries" FontSize="18" Margin="0,0,0,4" /><ItemsControl ItemsSource="{Binding Report.Injuries}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasAgent}"><TextBlock Classes="display" Text="Road agent's report" FontSize="18" /><TextBlock Classes="quiet" Text="Only you see this. The fans don't know." FontSize="13" Margin="0,0,0,4" /><ItemsControl ItemsSource="{Binding Report.Agent}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+        </StackPanel></ScrollViewer>
+        <ScrollViewer IsVisible="{Binding HasMatch}"><v:ResultView DataContext="{Binding Match}" /></ScrollViewer>
+        <ScrollViewer IsVisible="{Binding HasAngle}"><v:AngleResultView DataContext="{Binding Angle}" /></ScrollViewer>
+        <TextBlock Name="CanceledText" IsVisible="{Binding IsCanceled}" Text="{Binding Canceled}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" />
+      </Panel></Border>
+    </Grid>
+  </Grid>
+</UserControl>

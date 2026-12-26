@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WrestlingSim.App.ViewModels" xmlns:v="using:WrestlingSim.App.Views" xmlns:e="using:WrestlingSim.Engine"
+             x:Class="WrestlingSim.App.Views.TitlesView" x:DataType="vm:TitlesViewModel">
+  <Panel>
+  <Grid RowDefinitions="Auto,*" Margin="20,14,20,20">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+      <Button Name="BackButton" Content="Main screen" Command="{Binding GoBackCommand}" />
+      <TextBlock Grid.Column="1" Name="Heading" Classes="display" Text="Titles" FontSize="26" Margin="16,0,0,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Promotion}" VerticalAlignment="Center" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="14">
+      <Border Classes="panel"><DockPanel>
+        <Button DockPanel.Dock="Bottom" Name="NewButton" Classes="add" Content="Add a title" Command="{Binding NewCommand}" Margin="0,10,0,0" />
+        <ListBox Name="BeltList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Chosen}"><ListBox.ItemTemplate><DataTemplate x:DataType="vm:BeltRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3"><StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Champion}" FontSize="13" TextWrapping="Wrap" /><TextBlock Classes="quiet" Text="{Binding Tag}" IsVisible="{Binding HasTag}" FontSize="12" /></StackPanel>
+            <TextBlock Grid.Column="1" Classes="display" Text="{Binding Image}" FontSize="24" VerticalAlignment="Center" ToolTip.Tip="Image, 0 to 100" /></Grid>
+        </DataTemplate></ListBox.ItemTemplate></ListBox>
+      </DockPanel></Border>
+      <Border Grid.Column="1" Classes="panel" Padding="0"><Panel>
+        <ScrollViewer IsVisible="{Binding IsLooking}"><StackPanel Name="BeltPanel" IsVisible="{Binding HasChosen}" Margin="20,16" Spacing="16">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel><StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Name="TitleName" Classes="display" Text="{Binding TitleName}" FontSize="32" /><Border IsVisible="{Binding HasState}" Background="{StaticResource Well}" CornerRadius="3" Padding="9,2" VerticalAlignment="Center"><TextBlock Name="StateText" Text="{Binding State}" FontSize="13" FontWeight="SemiBold" /></Border></StackPanel>
+              <TextBlock Name="LimitsText" Classes="quiet" Text="{Binding Limits}" TextWrapping="Wrap" />
+              <TextBlock Name="ChampionText" Text="{Binding Champion}" FontSize="20" FontWeight="SemiBold" Margin="0,14,0,0" TextWrapping="Wrap" /><TextBlock Name="ChampionLine" Text="{Binding ChampionLine}" TextWrapping="Wrap" /></StackPanel>
+            <StackPanel Grid.Column="1" Width="130"><TextBlock Name="ImageText" Classes="display" Text="{Binding ImageText}" FontSize="72" Margin="0,-14,0,-10" TextAlignment="Center" /><TextBlock Classes="quiet" Text="image" FontSize="13" TextAlignment="Center" Margin="0,0,0,4" /><ProgressBar Value="{Binding Image, Mode=OneWay}" Foreground="{StaticResource RopeWhite}" /></StackPanel>
+          </Grid>
+          <StackPanel Name="Tabs" Orientation="Horizontal" Margin="0,-6,0,-6"><Button Name="OverviewTab" Classes="chip" Classes.on="{Binding IsOverview}" Content="Overview" Command="{Binding ShowOverviewCommand}" /><Button Name="HistoryTab" Classes="chip" Classes.on="{Binding IsHistory}" Content="History" Command="{Binding ShowHistoryCommand}" /></StackPanel>
+          <StackPanel IsVisible="{Binding IsOverview}" Spacing="16">
+          <ItemsControl Name="FactList" ItemsSource="{Binding Facts}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact"><Grid ColumnDefinitions="200,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding Label}" /><TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock Name="LateText" Classes="badly" IsVisible="{Binding IsLate}" Text="{Binding LateText}" TextWrapping="Wrap" />
+          <StackPanel Spacing="2"><TextBlock Name="CompareText" IsVisible="{Binding HasCompare}" Text="{Binding Compare}" TextWrapping="Wrap" /><TextBlock Name="ExpectsText" IsVisible="{Binding HasExpects}" Classes="quiet" Text="{Binding Expects}" TextWrapping="Wrap" /></StackPanel>
+          <WrapPanel Name="ActionPanel" ItemSpacing="8" LineSpacing="8">
+            <Button Name="RenameButton" Content="Rename" IsVisible="{Binding InUse}" Command="{Binding RenameCommand}" />
+            <Button Name="SuspendButton" Content="Suspend" IsVisible="{Binding IsActive}" Command="{Binding SuspendCommand}" />
+            <Button Name="ReturnButton" Content="End the suspension" IsVisible="{Binding IsSuspended}" Command="{Binding EndSuspensionCommand}" />
+            <Button Name="VacateButton" Content="Vacate" IsVisible="{Binding CanVacate}" Command="{Binding VacateCommand}" />
+            <Button Name="RetireButton" Content="Retire" IsVisible="{Binding InUse}" Command="{Binding RetireCommand}" />
+            <Button Name="MainButton" Content="Make it the main title" IsVisible="{Binding CanBeMain}" Command="{Binding MakeMainCommand}" ToolTip.Tip="Fans expect more from the main title, and it lifts its champion more" />
+            <Button Name="ReinstateButton" Content="Bring it back" IsVisible="{Binding IsRetired}" Command="{Binding ReinstateCommand}" />
+          </WrapPanel>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding IsHistory}" Spacing="16">
+          <StackPanel IsVisible="{Binding HasReigns}"><TextBlock Classes="display" Text="Records" FontSize="18" Margin="0,0,0,4" /><ItemsControl Name="RecordList" ItemsSource="{Binding Records}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Fact"><Grid ColumnDefinitions="200,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding Label}" /><TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl><TextBlock Classes="quiet" Text="These count what is in your game. The 1997 data doesn't say what came before." FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" /></StackPanel>
+          <StackPanel IsVisible="{Binding HasReigns}"><TextBlock Classes="display" Text="Champions" FontSize="18" Margin="0,0,0,4" />
+            <Grid ColumnDefinitions="3*,130,100,80,70,3*" ColumnSpacing="10" Margin="0,0,0,2"><TextBlock Classes="quiet" Text="Champion" FontSize="13" /><TextBlock Grid.Column="1" Classes="quiet" Text="Won" FontSize="13" /><TextBlock Grid.Column="2" Classes="quiet" Text="Lost" FontSize="13" /><TextBlock Grid.Column="3" Classes="quiet" Text="Days" FontSize="13" /><TextBlock Grid.Column="4" Classes="quiet" Text="Defenses" FontSize="13" /><TextBlock Grid.Column="5" Classes="quiet" Text="How they won it" FontSize="13" /></Grid>
+            <ItemsControl Name="ReignList" ItemsSource="{Binding Reigns}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ReignRow">
+              <Grid ColumnDefinitions="3*,130,100,80,70,3*" ColumnSpacing="10" Margin="0,3"><TextBlock Text="{Binding Champion}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Won}" /><TextBlock Grid.Column="2" Text="{Binding Lost}" /><TextBlock Grid.Column="3" Text="{Binding Days}" /><TextBlock Grid.Column="4" Text="{Binding Defenses}" /><TextBlock Grid.Column="5" Classes="quiet" Text="{Binding How}" TextWrapping="Wrap" /></Grid>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          <StackPanel IsVisible="{Binding HasPast}"><TextBlock Classes="display" Text="What happened to it" FontSize="18" Margin="0,0,0,4" />
+              <ItemsControl Name="PastList" ItemsSource="{Binding Past}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:PastRow"><Grid ColumnDefinitions="110,170,*" ColumnSpacing="10" Margin="0,2"><TextBlock Classes="quiet" Text="{Binding When}" /><TextBlock Grid.Column="1" Text="{Binding What}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+          </StackPanel>
+        </StackPanel></ScrollViewer>
+        <ScrollViewer IsVisible="{Binding IsCreating}"><StackPanel Name="CreatePanel" Margin="20,16" Spacing="14" MaxWidth="560" HorizontalAlignment="Left">
+          <TextBlock Classes="display" Text="A new title" FontSize="28" />
+          <StackPanel><TextBlock Classes="label" Text="Name" /><TextBox Name="NewName" Text="{Binding NewName}" MaxLength="40" Watermark="For example WWF European" /></StackPanel>
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+            <StackPanel><TextBlock Classes="label" Text="Kind" /><ComboBox Name="KindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding NewKind}" MaxDropDownHeight="440" /></StackPanel>
+            <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Weight" /><ComboBox Name="WeightBox" ItemsSource="{Binding Weights}" SelectedItem="{Binding NewWeight}" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Who can win it" /><ComboBox Name="GenderBox" ItemsSource="{Binding Genders}" SelectedItem="{Binding NewGender}" /></StackPanel>
+          </Grid>
+          <StackPanel><Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Starting image" Margin="0" /><TextBlock Grid.Column="1" Text="{Binding NewImageText}" FontWeight="SemiBold" /></Grid><Slider Name="ImageSlider" Minimum="1" Maximum="{Binding MostImage}" Value="{Binding NewImage}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,-4,0,-14" /><TextBlock Classes="quiet" Text="{Binding MostText}" FontSize="13" TextWrapping="Wrap" /></StackPanel>
+          <TextBlock Classes="quiet" Text="It starts vacant. The first match for it crowns the first champion." TextWrapping="Wrap" />
+          <TextBlock Name="CreateProblem" Classes="badly" IsVisible="{Binding HasCreateProblem}" Text="{Binding CreateProblem}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10"><Button Name="CreateButton" Classes="strong" Content="Add the title" Command="{Binding CreateCommand}" /><Button Name="CloseButton" Content="Cancel" Command="{Binding CloseFormCommand}" /></StackPanel>
+        </StackPanel></ScrollViewer>
+      </Panel></Border>
+    </Grid>
+  </Grid>
+  <v:PromptView />
+  </Panel>
+</UserControl>
